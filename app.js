@@ -219,7 +219,7 @@ function periodControls(window) {
 }
 
 function languageGroup(language) {
-  return language==='ru' || language==='en' ? language : language ? 'other' : 'unknown';
+  return language==='ru' || language==='en' ? language : 'other';
 }
 
 function filter({preservePage=false}={}) {
@@ -256,7 +256,7 @@ function filter({preservePage=false}={}) {
 function updateStatistics(area,group,today) {
   const cutoff=new Date(Date.parse(today)-89*DAY).toISOString().slice(0,10);
   const areas=new Map();
-  const counts={ru:0,en:0,other:0,unknown:0,recent:0};
+  const counts={ru:0,en:0,other:0,recent:0};
   for (const item of state.filtered) {
     areas.set(item.group,(areas.get(item.group)||0)+1);
     counts[languageGroup(item.language)]++;
@@ -268,7 +268,7 @@ function updateStatistics(area,group,today) {
   scope.hidden=!ready || total===state.all.length;
   scope.textContent=scope.hidden?'':'из '+n(state.all.length);
   const metrics={total,russian:counts.ru,english:counts.en,'other-language':counts.other,
-    'unknown-language':counts.unknown,'recent-total':counts.recent};
+    'recent-total':counts.recent};
   for (const [id,value] of Object.entries(metrics)) $(id).textContent=ready?n(value):'—';
 
   const visible=Object.entries(colors)
@@ -922,7 +922,7 @@ function exportCSV() {
     return '"'+(/^[=+\-@\t\r]/.test(text)?"'":'')+text.replace(/"/g,'""')+'"';
   };
   const rows=[['ID','Название','Год','Дата публикации','Первое появление (UTC)','DOI','Язык','Источники','Организации','Группа'],
-    ...state.filtered.map(w=>[w.id,w.title,w.year,w.published,w.first_seen,w.doi,w.language,w.sources.join(' | '),w.institutions.join(' | '),w.group])];
+    ...state.filtered.map(w=>[w.id,w.title,w.year,w.published,w.first_seen,w.doi,w.language || 'Другие языки',w.sources.join(' | '),w.institutions.join(' | '),w.group])];
   const blob=new Blob(['\ufeff',rows.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');

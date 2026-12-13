@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="themes.css?v=20261213-ai-areas">
   <title>Parser</title>
   <script defer src="public-refresh.js?v=20261213-ai-areas"></script>
-  <script defer src="app.js?v=20261213-ai-areas"></script>
+  <script defer src="app.js?v=20261213-language-other"></script>
   <script defer src="motion.js"></script>
   <script defer src="signal.js"></script>
 </head>
@@ -76,7 +76,6 @@
             <div><dt>На русском</dt><dd id="russian">—</dd></div>
             <div><dt>На английском</dt><dd id="english">—</dd></div>
             <div><dt>Другие языки</dt><dd id="other-language">—</dd></div>
-            <div><dt>Язык не указан</dt><dd id="unknown-language">—</dd></div>
             <div><dt>За 90 дней</dt><dd id="recent-total">—</dd></div>
           </dl>
           <button type="button" class="button rail-toggle" id="rail-toggle" aria-expanded="true" aria-controls="details-rail">
@@ -95,7 +94,7 @@
               <kbd aria-hidden="true">/</kbd>
             </label>
             <button type="submit" class="button accent">Найти статьи</button>
-            <select id="language" aria-label="Язык" autocomplete="off"><option value="">Все языки</option><option value="ru">На русском</option><option value="en">На английском</option><option value="other">Другие языки</option><option value="unknown">Язык не указан</option></select>
+            <select id="language" aria-label="Язык" autocomplete="off"><option value="">Все языки</option><option value="ru">На русском</option><option value="en">На английском</option><option value="other">Другие языки</option></select>
             <button type="button" class="button" id="more-filters" aria-expanded="false">Фильтры</button>
           </div>
           <div class="filter-period">
