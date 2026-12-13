@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru" data-type="software" data-theme="index" data-static>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Интерактивная карта научных публикаций и граф связей между авторами, темами и организациями.">
+  <link rel="icon" type="image/webp" href="research-glass.webp">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css?v=20261213-ai-areas">
+  <title>Parser</title>
+  <script defer src="public-refresh.js?v=20261213-ai-areas"></script>
+  <script defer src="app.js?v=20261213-ai-areas"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="signal.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">К рабочей области</a>
+  <header class="top">
+    <div class="top-inner">
+      <nav aria-label="Представления">
+        <a href="#home" data-landing-nav>Главная</a>
+        <a href="#map" aria-current="page">Карта</a>
+        <a href="#graph">Граф</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#changes">Обновления</a>
+      </nav>
+      <div class="top-actions">
+        <button id="collect-open" class="button collect-button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 5v6h-6m6 0a8 8 0 10-1.6 6.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Сбор данных</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="workspace" data-view="map">
+    <section class="headline" data-enter>
+      <section class="signal-preview" aria-label="Обзор каталога" hidden>
+        <canvas id="signal-field" aria-hidden="true"></canvas>
+        <div class="signal-window">
+          <div class="signal-status" data-phase="idle">
+            <span class="signal-icon" aria-hidden="true"></span>
+            <span id="signal-status">Загрузка каталога</span>
+            <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div id="signal-content"></div>
+        </div>
+        <div class="signal-controls">
+          <div class="signal-tabs" aria-label="Режим обзора">
+            <button type="button" class="signal-tab" data-signal="0" aria-pressed="true">Сбор</button>
+            <button type="button" class="signal-tab" data-signal="1" aria-pressed="false">Снимки</button>
+            <button type="button" class="signal-tab" data-signal="2" aria-pressed="false">Корпус</button>
+          </div>
+          <button type="button" id="signal-pause" aria-pressed="false">Пауза</button>
+        </div>
+      </section>
+      <div class="chrome-scene" aria-hidden="true">
+        <span class="chrome-orbit"></span>
+        <span class="chrome-ribbon"></span>
+        <span class="chrome-star"></span>
+        <span class="chrome-heart"></span>
+      </div>
+      <div class="hero-copy">
+        <h1 id="page-title">Карта научных публикаций</h1>
+        <p id="page-desc" class="subtitle">Находите близкие по теме работы и прослеживайте связи с авторами и организациями.</p>
+        <a class="button hero-action" href="#explorer">Открыть карту</a>
+      </div>
+    </section>
+    <div class="workspace-shell" id="explorer">
+      <div class="workspace-bar">
+        <h2 id="workspace-title">Карта публикаций</h2>
+        <div class="workspace-tools">
+          <dl class="hero-stats" aria-label="Статистика текущей выборки">
+            <div><dt>Всего</dt><dd><span id="total">—</span><small id="selection-total" hidden></small></dd></div>
+            <div><dt>На русском</dt><dd id="russian">—</dd></div>
+            <div><dt>На английском</dt><dd id="english">—</dd></div>
+            <div><dt>Другие языки</dt><dd id="other-language">—</dd></div>
+            <div><dt>Язык не указан</dt><dd id="unknown-language">—</dd></div>
+            <div><dt>За 90 дней</dt><dd id="recent-total">—</dd></div>
+          </dl>
+          <button type="button" class="button rail-toggle" id="rail-toggle" aria-expanded="true" aria-controls="details-rail">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M15 5v14" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span>Свернуть панель</span>
+          </button>
+        </div>
+      </div>
+      <div class="workspace-grid">
+      <section class="main-panel" aria-label="Рабочее представление">
+        <form class="filters" id="filters" role="search">
+          <div class="filter-main">
+            <label class="search">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6" stroke="currentColor" stroke-width="1.6"/><path d="m15.4 15.4 4.3 4.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input id="query" type="search" aria-label="Ключевые слова, название или DOI" placeholder="Ключевые слова, название или DOI">
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+            <button type="submit" class="button accent">Найти статьи</button>
+            <select id="language" aria-label="Язык" autocomplete="off"><option value="">Все языки</option><option value="ru">На русском</option><option value="en">На английском</option><option value="other">Другие языки</option><option value="unknown">Язык не указан</option></select>
+            <button type="button" class="button" id="more-filters" aria-expanded="false">Фильтры</button>
+          </div>
+          <div class="filter-period">
+            <div class="year-options" id="year-options" role="group" aria-label="Быстрый выбор года"></div>
+            <select id="year" hidden aria-label="Год"><option value="">Все годы</option></select>
+            <select id="year-archive" aria-label="Архив по годам"><option value="">Архив по годам</option></select>
+            <select id="order" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="old">Сначала старые</option></select>
+          </div>
+          <div class="recency-filter">
+            <div class="filter-period">
+              <div class="year-options" role="group" aria-label="Быстрый выбор периода" aria-describedby="range-description">
+                <button type="button" class="year-option" data-range="hour" aria-pressed="false">Час</button>
+                <button type="button" class="year-option" data-range="ten-hours" aria-pressed="false">10 часов</button>
+                <button type="button" class="year-option" data-range="day" aria-pressed="false">День</button>
+                <button type="button" class="year-option" data-range="week" aria-pressed="false">Неделя</button>
+                <button type="button" class="year-option" data-range="month" aria-pressed="false">Месяц</button>
+                <button type="button" class="year-option" data-range="" aria-pressed="true">Без периода</button>
+              </div>
+              <select id="range-basis" aria-label="Как считать период" aria-describedby="range-description">
+                <option value="published">По дате публикации</option>
+                <option value="first-seen">По появлению в каталоге</option>
+              </select>
+            </div>
+            <p class="range-description" id="range-description">Для часа и 10 часов используется время появления в каталоге.</p>
+          </div>
+          <div class="extras" id="extra-filters" hidden>
+            <label>Источник <select id="source"><option value="">Все источники</option></select></label>
+            <label>Организация <input list="orgs" type="search" id="organization" placeholder="Название организации"><datalist id="orgs"></datalist></label>
+            <label>Область <select id="group"><option value="">Все области</option></select></label>
+            <label>Тема или ключевое слово <input list="topics" type="search" id="topic" placeholder="Например, граф знаний"><datalist id="topics"></datalist></label>
+          </div>
+        </form>
+        <nav class="result-view" aria-label="Вид результатов" id="result-view">
+          <a class="year-option" href="#map" aria-current="page">Карта</a>
+          <a class="year-option" href="#catalog">Список</a>
+        </nav>
+        <div id="map-panel" class="map-area">
+          <canvas id="atlas" tabindex="0" aria-label="Карта заголовков. Для выбора статьи клавиатурой откройте каталог."></canvas>
+          <div class="map-title"><small id="map-count">Загрузка каталога…</small></div>
+          <div class="map-views" role="group" aria-label="Расположение статей на карте">
+            <button type="button" class="year-option" data-map-mode="topics" aria-pressed="true">По темам</button>
+            <button type="button" class="year-option" data-map-mode="years" aria-pressed="false">По годам</button>
+          </div>
+          <div class="map-zoom glass">
+            <button type="button" id="zoom-plus" aria-label="Приблизить">+</button>
+            <button type="button" id="zoom-minus" aria-label="Отдалить">−</button>
+            <button type="button" id="zoom-reset" aria-label="Вместить все найденные статьи" title="Вместить все найденные статьи">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p id="map-message" class="center-message" role="status" hidden></p>
+          <div id="tooltip" class="tooltip" hidden></div>
+        </div>
+        <div id="graph-panel" class="graph-area" hidden></div>
+        <div id="catalog-panel" class="catalog-area" hidden></div>
+        <div id="changes-panel" class="changes-area" hidden></div>
+        <div class="panel-footer">
+          <span id="view-note">Проекция заголовков · версия 1</span>
+          <div>
+            <button id="compare-open" class="text-button">Сравнить</button>
+            <button id="export" class="text-button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Экспорт
+            </button>
+          </div>
+        </div>
+      </section>
+      <aside class="rail" id="details-rail" aria-label="Детали каталога">
+        <section class="groups" id="topic-rail">
+          <div class="section-head"><h2>Области исследований</h2><button id="reset" class="text-button">Сбросить</button></div>
+          <label class="topic-search">
+            <input id="group-search" type="search" aria-label="Поиск области" placeholder="Найти область">
+          </label>
+          <p id="groups-total" class="groups-total" hidden></p>
+          <div id="groups"></div>
+        </section>
+        <section class="inspector" id="inspector">
+          <div class="section-head"><h2>Публикация</h2></div>
+          <div id="article"><p class="quiet">Выберите статью на карте или в каталоге.</p></div>
+        </section>
+      </aside>
+      </div>
+    </div>
+    <footer class="site-footer">
+      <span id="source-credit">Метаданные научных публикаций</span>
+      <a id="download-graph" href="graph.nt.gz" download>Скачать полный RDF (N-Triples)</a>
+    </footer>
+  </main>
+  <dialog id="collect-dialog">
+    <div class="dialog-head"><h2>Сбор публикаций</h2><button data-close class="icon" aria-label="Закрыть">×</button></div>
+    <form id="collection" class="form-layout">
+      <label id="collect-mode">Режим<select name="mode"><option value="recent-ai">Свежие по ИИ</option><option value="recent">Свежие русскоязычные</option><option value="recent-en">Свежие англоязычные</option><option value="recent-all">Свежие на всех языках</option><option value="topic">По теме</option><option value="author">По автору</option><option value="doi">По списку DOI</option><option value="ru">Русскоязычные журналы</option></select></label>
+      <label>Тема, автор или DOI<textarea name="query" rows="2" placeholder="Оставьте пустым для общего свежего сбора"></textarea></label>
+      <label>Лимит на источник<input type="number" name="limit" min="1" max="6000" value="220" required></label>
+      <fieldset id="collect-sources"><legend>Источники</legend>
+        <label><input type="checkbox" name="sources" value="OpenAlex" checked> OpenAlex</label>
+        <label><input type="checkbox" name="sources" value="Crossref" checked> Crossref</label>
+        <label><input type="checkbox" name="sources" value="DataCite" checked> DataCite</label>
+        <label><input type="checkbox" name="sources" value="DOAJ" checked> DOAJ</label>
+        <label><input type="checkbox" name="sources" value="HAL" checked> HAL</label>
+        <label><input type="checkbox" name="sources" value="Europe PMC" checked> Europe PMC</label>
+      </fieldset>
+      <p class="quiet" id="collect-description">Ответы сохраняются для автономного повтора.</p>
+      <div class="dialog-actions"><button class="button accent" type="submit">Начать сбор</button><button class="button" type="button" id="resume">Продолжить прерванный</button><button class="button" type="button" id="show-new" hidden>Показать добавленные</button></div>
+      <p class="status" id="collect-status" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="compare-dialog">
+    <div class="dialog-head"><h2>Сравнение выборок</h2><button data-close class="icon" aria-label="Закрыть">×</button></div>
+    <p class="quiet">Задайте фильтры на карте, затем сохраните текущую выборку для A или Б.</p>
+    <div class="dialog-actions"><button class="button" id="save-a">Записать в А</button><button class="button" id="save-b">Записать в Б</button></div>
+    <div id="comparison"></div>
+  </dialog>
+</body>
+</html>
